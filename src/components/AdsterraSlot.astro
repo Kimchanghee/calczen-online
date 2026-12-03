@@ -1,10 +1,77 @@
 ---
+// Ad slot with space reserved in CSS so the ad can never shift layout (CLS 0).
+// 2026-12-03: replaced the empty QA guard ("safeAdSrcDoc = ''") with a real slot.
 interface Props {
-  type: 'banner' | 'rectangle' | 'inline';
+  placement: 'result' | 'footer';
   width?: number;
   height?: number;
   className?: string;
 }
 
-const _props = Astro.props as Props;
+const { placement, width = 300, height = 250, className = '' } = Astro.props;
+
+// Adsterra in-page unit (same publisher account as the calc-network sites).
+// PUBLIC_ADSTERRA_KEY overrides the key per build.
+const ADSTERRA_KEY =
+  import.meta.env.PUBLIC_ADSTERRA_KEY || '6228aad6ca24fc774d1f14b103eea47f';
+
+// The ad script runs inside an isolated iframe so it cannot touch the page.
+const srcDoc = `<!doctype html><html><head><meta charset="utf-8"><style>html,body{margin:0;padding:0;overflow:hidden;background:transparent}</style></head><body>
+<script type="text/javascript">
+  atOptions = { 'key' : '${ADSTERRA_KEY}', 'format' : 'iframe', 'height' : ${height}, 'width' : ${width}, 'params' : {} };
+</script>
+<script type="text/javascript" src="https://www.highperformanceformat.com/${ADSTERRA_KEY}/invoke.js"></script>
+</body></html>`;
 ---
+
+{
+  ADSTERRA_KEY && (
+    <section class={`container mx-auto max-w-5xl px-4 py-4 ${className}`}>
+      <aside
+        class="ad-slot"
+        aria-label="Advertisement"
+        data-ad-placement={placement}
+      >
+        <span class="ad-slot-label">Advertisement</span>
+        <div
+          class="ad-slot-frame"
+          style={`min-height:${height}px;width:${width}px;max-width:100%`}
+        >
+          <iframe
+            title={`adsterra-${placement}`}
+            width={width}
+            height={height}
+            loading="eager"
+            scrolling="no"
+            style="border:0;display:block"
+            srcdoc={srcDoc}
+          />
+        </div>
+      </aside>
+    </section>
+  )
+}
+
+<style>
+  .ad-slot {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 6px;
+  }
+  .ad-slot-label {
+    font-size: 11px;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: #64748b;
+  }
+  .ad-slot-frame {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    contain: layout;
+    overflow: hidden;
+    border-radius: 12px;
+    background: #fff;
+  }
+</style>

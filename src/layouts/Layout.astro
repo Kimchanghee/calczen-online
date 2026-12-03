@@ -2,6 +2,7 @@
 import '../styles/global.css';
 import { CALCULATORS, CATEGORY_LABEL } from '../lib/calculators';
 import { CONTENT_UPDATED } from '../lib/calc-content';
+import AdsterraSlot from '../components/AdsterraSlot.astro';
 
 interface Props {
   routeMap?: boolean;
@@ -19,8 +20,9 @@ const { routeMap = false, indexable = false, title, description, canonicalPath =
 const baseUrl = 'https://calczen.online';
 const normalizedPath = canonicalPath === '/' ? '/' : `/${canonicalPath.replace(/^\/+|\/+$/g, '')}`;
 const canonical = `${baseUrl}${normalizedPath}`;
-// 복구 QA 중에는 환경 변수에 광고 키가 있어도 외부 광고 스크립트를 로드하지 않습니다.
-const safeAdSrcDoc = '';
+// AdSense: publisher meta + loader. Auto ads are switched on in the AdSense dashboard,
+// so no per-unit slot id is needed here (2026-12-03).
+const ADSENSE_CLIENT = 'ca-pub-4490818204529253';
 // JSON-LD 구조화 데이터 (SEO + AEO 핵심)
 const baseLdJson = {
   '@context': 'https://schema.org',
@@ -41,6 +43,7 @@ const baseLdJson = {
       url: baseUrl,
       publisher: { '@id': `${baseUrl}/#organization` },
       inLanguage: 'ko-KR',
+      dateModified: CONTENT_UPDATED,
     },
     ...(faqs.length > 0 ? [{
       '@type': 'FAQPage',
@@ -72,6 +75,8 @@ const baseLdJson = {
     <script is:inline async src="https://www.googletagmanager.com/gtag/js?id=G-NPKGJEP1CH"></script>
     <script is:inline>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag("js",new Date());gtag("config","G-NPKGJEP1CH",{anonymize_ip:true});</script>
     <meta charset="UTF-8" />
+    <meta name="google-adsense-account" content={ADSENSE_CLIENT} />
+    <script is:inline async src={`https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=${ADSENSE_CLIENT}`} crossorigin="anonymous"></script>
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="generator" content={Astro.generator} />
     <meta name="theme-color" content="#244bfa" />
@@ -159,16 +164,7 @@ const baseLdJson = {
     )}
 
 
-    {safeAdSrcDoc && (
-      <section class="container mx-auto max-w-5xl px-4 py-6">
-        <aside class="safe-inline-adsterra rounded-xl border bg-white p-4" aria-label="Advertisement">
-          <p class="mb-2 text-[11px] font-semibold uppercase text-slate-500">Advertisement</p>
-          <div class="grid place-items-center overflow-hidden">
-            <iframe title="calczen-safe-inline-adsterra" width="300" height="250" loading="eager" srcdoc={safeAdSrcDoc} class="border-0"></iframe>
-          </div>
-        </aside>
-      </section>
-    )}
+    <AdsterraSlot placement="result" className="ad-result" />
 
     <footer class="border-t bg-white py-8">
       <div class="container mx-auto max-w-5xl px-4 text-center text-sm text-slate-500">
