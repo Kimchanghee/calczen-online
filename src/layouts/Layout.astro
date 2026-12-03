@@ -2,7 +2,7 @@
 import '../styles/global.css';
 import { CALCULATORS, CATEGORY_LABEL } from '../lib/calculators';
 import { CONTENT_UPDATED } from '../lib/calc-content';
-import AdsterraSlot from '../components/AdsterraSlot.astro';
+import AdSlot from '../components/AdSlot.astro';
 
 interface Props {
   routeMap?: boolean;
@@ -164,7 +164,7 @@ const baseLdJson = {
     )}
 
 
-    <AdsterraSlot placement="result" className="ad-result" />
+    <AdSlot placement="result" className="ad-result" />
 
     <footer class="border-t bg-white py-8">
       <div class="container mx-auto max-w-5xl px-4 text-center text-sm text-slate-500">

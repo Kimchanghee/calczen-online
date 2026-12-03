@@ -7,6 +7,7 @@ export const GET: APIRoute = () => {
     '/',
     '/about',
     '/methodology',
+    '/standards',
     '/privacy',
     '/terms',
     '/disclaimer',

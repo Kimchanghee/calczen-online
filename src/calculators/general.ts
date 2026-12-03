@@ -267,7 +267,8 @@ const definitions: Record<string, Definition> = {
   'four-major-insurance': {
     fields: [{ key: 'salary', label: '월 보수 (원)', value: 3500000 }],
     calculate: (v) => {
-      const salary = number(v.salary), pension = Math.min(salary, 5_530_000) * 0.045, health = salary * 0.03545, care = health * 0.1295, employment = salary * 0.009;
+      // 2026년 근로자 부담: 국민연금 4.75%(상한 659만·하한 41만), 건강보험 3.595%, 장기요양 0.9448/7.19, 고용보험 0.9%
+      const salary = number(v.salary), pension = Math.min(Math.max(salary, 410_000), 6_590_000) * 0.0475, health = salary * 0.03595, care = health * (0.9448 / 7.19), employment = salary * 0.009;
       return { headline: won(pension + health + care + employment), rows: [['국민연금 본인 부담', won(pension)], ['건강보험', won(health)], ['장기요양보험', won(care)], ['고용보험', won(employment)]], note: '근로자 부담분 간이 추정이며 보수월액 상·하한과 산재보험·회사 부담분은 별도입니다.' };
     },
   },

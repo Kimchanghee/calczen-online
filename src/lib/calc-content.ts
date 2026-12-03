@@ -7,7 +7,7 @@ import { calculateGeneral, getGeneralDefaults, getGeneralCalculatorSlugs, getGen
 import { computeSalaryNet } from '../calculators/salary-net';
 import { computeSeverance } from '../calculators/severance';
 
-export const CONTENT_UPDATED = '2026-10-13';
+export const CONTENT_UPDATED = '2026-12-04';
 
 export interface CalcContent {
   /** 계산기가 무엇을 하는지 한 문장 (직답) */

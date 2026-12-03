@@ -7,11 +7,12 @@
  *   소득세: 간이세액표 (사실상 누진 → 단순화 적용)
  */
 
-const PENSION_RATE = 0.045;
-const HEALTH_RATE = 0.03545;
-const LONGTERM_RATE = 0.1295;
-const EMPLOYMENT_RATE = 0.009;
-const PENSION_MAX_BASE = 5_530_000; // 월 상한 (2026 기준 추정)
+const PENSION_RATE = 0.0475; // 2026년 국민연금 근로자 부담 (전체 9.5%)
+const HEALTH_RATE = 0.03595; // 2026년 건강보험 7.19%의 절반
+const LONGTERM_RATE = 0.9448 / 7.19; // 2026년 장기요양보험료율 0.9448% ÷ 건강보험료율 7.19%
+const EMPLOYMENT_RATE = 0.009; // 고용보험 실업급여분 1.8%의 절반
+const PENSION_MAX_BASE = 6_590_000; // 2026.7~2027.6 기준소득월액 상한
+const PENSION_MIN_BASE = 410_000; // 같은 기간 하한
 
 function incomeTax(monthlyTaxableMillion: number): number {
   // 간이세액표 단순화 — 부양가족 1인 기준 근사 (실세값과 ±10% 오차 가능)
@@ -28,7 +29,7 @@ function incomeTax(monthlyTaxableMillion: number): number {
 export function computeSalaryNet(annual: number, dependentsInput: number) {
   const monthly = annual / 12;
   const monthlyMil = monthly / 1_000_000;
-  const pensionBase = Math.min(monthly, PENSION_MAX_BASE);
+  const pensionBase = Math.min(Math.max(monthly, PENSION_MIN_BASE), PENSION_MAX_BASE);
   const pension = pensionBase * PENSION_RATE;
   const health = monthly * HEALTH_RATE;
   const longterm = health * LONGTERM_RATE;
@@ -82,9 +83,9 @@ export function mountSalaryNet(root: HTMLElement) {
 
     const rows: [string, number][] = [
       ['세전 월급', monthly],
-      ['국민연금 (4.5%)', -pension],
-      ['건강보험 (3.545%)', -health],
-      ['장기요양보험 (건보 × 12.95%)', -longterm],
+      ['국민연금 (4.75%)', -pension],
+      ['건강보험 (3.595%)', -health],
+      ['장기요양보험 (건보 × 13.14%)', -longterm],
       ['고용보험 (0.9%)', -employment],
       [`소득세 (부양가족 ${dependents}인 간이 추정)`, -incTax],
       ['지방소득세 (소득세 × 10%)', -localTax],

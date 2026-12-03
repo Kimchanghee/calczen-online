@@ -1,0 +1,64 @@
+---
+/**
+ * 광고 자리 컴포넌트.
+ *
+ * 2026-12-04 결정: AdSense 승인 전에는 화면에 아무 것도 그리지 않는다.
+ * - 이전 구현은 300×250 흰 박스와 "ADVERTISEMENT" 라벨을 항상 노출했는데,
+ *   광고가 채워지지 않아 미완성 사이트로 보이는 요인이 됐다(심사·체류 모두 손해).
+ * - 슬롯 ID가 있으면(승인 후) 같은 자리에 <ins class="adsbygoogle">를 그리고
+ *   높이를 미리 예약해 CLS를 0으로 유지한다.
+ *
+ * 승인 후 할 일:
+ *   1) 애드센스 콘솔 → 광고 → 광고 단위에서 반응형 단위를 만들고 data-ad-slot 값을 받는다.
+ *   2) 빌드 환경변수 PUBLIC_ADSENSE_SLOT_RESULT(또는 PUBLIC_ADSENSE_SLOT_FOOTER)에 그 값을 넣는다.
+ *   3) 이 파일은 수정할 필요가 없다. 값이 없으면 자리만 남고 화면에는 아무 것도 보이지 않는다.
+ */
+interface Props {
+  placement: 'result' | 'footer';
+  className?: string;
+}
+
+const { placement, className = '' } = Astro.props;
+
+const ADSENSE_CLIENT = import.meta.env.PUBLIC_ADSENSE_CLIENT || 'ca-pub-4490818204529253';
+const slotId =
+  placement === 'result'
+    ? import.meta.env.PUBLIC_ADSENSE_SLOT_RESULT
+    : import.meta.env.PUBLIC_ADSENSE_SLOT_FOOTER;
+
+const hasUnit = Boolean(slotId);
+---
+
+{hasUnit ? (
+  <section class={`container mx-auto max-w-5xl px-4 py-4 ${className}`}>
+    <aside class="ad-slot" data-ad-placement={placement} aria-label="광고">
+      <ins
+        class="adsbygoogle"
+        style="display:block;min-height:250px"
+        data-ad-client={ADSENSE_CLIENT}
+        data-ad-slot={slotId}
+        data-ad-format="auto"
+        data-full-width-responsive="true"
+      ></ins>
+      <script is:inline>
+        (adsbygoogle = window.adsbygoogle || []).push({});
+      </script>
+    </aside>
+  </section>
+) : (
+  <!-- 광고 자리(비어 있음). 승인 후 슬롯 ID를 환경변수로 넣으면 위 블록이 렌더링됩니다. -->
+  <div class="ad-slot-placeholder" data-ad-placement={placement} data-ad-state="pending" hidden></div>
+)}
+
+<style>
+  .ad-slot {
+    display: block;
+    /* 광고가 채워지기 전에도 높이를 예약해 레이아웃 이동(CLS)을 막는다 */
+    min-height: 250px;
+    contain: layout;
+    overflow: hidden;
+  }
+  .ad-slot-placeholder {
+    display: none !important;
+  }
+</style>
