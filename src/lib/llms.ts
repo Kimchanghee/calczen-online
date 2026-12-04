@@ -8,15 +8,15 @@ export function llmsText(full = false): string {
 
 ## 핵심 페이지
 - [홈: 계산기 노선도](https://calczen.online/): 27개 계산기 목록과 분류
-- [소개](https://calczen.online/about): 운영 주체와 검증 한계
-- [계산 기준과 한계](https://calczen.online/methodology): 계산 모듈의 가정과 분야별 한계
-- [개인정보처리방침](https://calczen.online/privacy) · [이용약관](https://calczen.online/terms) · [면책 고지](https://calczen.online/disclaimer) · [문의](https://calczen.online/contact)
+- [소개](https://calczen.online/about/): 운영 주체와 검증 한계
+- [계산 기준과 한계](https://calczen.online/methodology/): 계산 모듈의 가정과 분야별 한계
+- [개인정보처리방침](https://calczen.online/privacy/) · [이용약관](https://calczen.online/terms/) · [면책 고지](https://calczen.online/disclaimer/) · [문의](https://calczen.online/contact/)
 
 ## 분류
-${Object.entries(CATEGORY_LABEL).map(([key, label]) => `- [${label}](https://calczen.online/categories/${key})`).join('\n')}
+${Object.entries(CATEGORY_LABEL).map(([key, label]) => `- [${label}](https://calczen.online/categories/${key}/)`).join('\n')}
 
 ## 계산기
-${CALCULATORS.map(c => `- [${c.name}](https://calczen.online/calc/${c.slug}): ${full ? CONTENT[c.slug].what : c.description}`).join('\n')}
+${CALCULATORS.map(c => `- [${c.name}](https://calczen.online/calc/${c.slug}/): ${full ? CONTENT[c.slug].what : c.description}`).join('\n')}
 ${full ? '\n## 산식 요약\n' + CALCULATORS.map(c => `### ${c.name}\n${CONTENT[c.slug].formula.map(f => '- ' + f).join('\n')}\n- 한계: ${CONTENT[c.slug].limits}`).join('\n\n') + '\n' : ''}
 ## 데이터 정책
 - 출처: 각 계산기에 구현된 산식과 요율 값(코드에 고정). 실시간 세율·금리 데이터 피드가 아닙니다.

@@ -35,17 +35,17 @@ const amazonPicks = [
   faqs={faqs}
   breadcrumbs={[
     { name: '홈', url: 'https://calczen.online/' },
-    { name: label, url: `https://calczen.online/categories/${category}` },
+    { name: label, url: `https://calczen.online/categories/${category}/` },
   ]}
   ldJson={{
     '@type': 'CollectionPage',
-    '@id': `https://calczen.online/categories/${category}#collection`,
+    '@id': `https://calczen.online/categories/${category}/#collection`,
     name: `${label} 계산기 모음`,
-    url: `https://calczen.online/categories/${category}`,
+    url: `https://calczen.online/categories/${category}/`,
     inLanguage: 'ko-KR',
     isPartOf: { '@id': 'https://calczen.online/#website' },
     dateModified: CONTENT_UPDATED,
-    mainEntity: { '@type': 'ItemList', itemListElement: calculators.map((c, i) => ({ '@type': 'ListItem', position: i + 1, name: c.name, url: `https://calczen.online/calc/${c.slug}` })) },
+    mainEntity: { '@type': 'ItemList', itemListElement: calculators.map((c, i) => ({ '@type': 'ListItem', position: i + 1, name: c.name, url: `https://calczen.online/calc/${c.slug}/` })) },
   }}
 >
 
@@ -60,7 +60,7 @@ const amazonPicks = [
   <section class="my-8 grid grid-cols-1 gap-3 md:grid-cols-2 lg:grid-cols-3">
     {calculators.map((calc) => (
       <a
-        href={`/calc/${calc.slug}`}
+        href={`/calc/${calc.slug}/`}
         class="rounded-xl border bg-white p-5 transition hover:border-emerald-400 hover:shadow-md"
       >
         <h2 class="font-semibold text-slate-900">{calc.name}</h2>

@@ -20,7 +20,7 @@ const related = deep
   : getCalcsByCategory(calc.category).filter((c) => c.slug !== calc.slug).slice(0, 3);
 const example = exampleFor(calc.slug);
 const categoryLabel = CATEGORY_LABEL[calc.category];
-const url = `https://calczen.online/calc/${calc.slug}`;
+const url = `https://calczen.online/calc/${calc.slug}/`;
 
 const suffix = ' 기본 입력 예시, 계산식, 반영되지 않는 조건을 함께 확인하세요.';
 const description = (content.what + suffix).length <= 165 ? content.what + suffix : content.what;
@@ -65,7 +65,7 @@ const ldJson = {
   ldJson={ldJson}
   breadcrumbs={[
     { name: '홈', url: 'https://calczen.online/' },
-    { name: categoryLabel, url: `https://calczen.online/categories/${calc.category}` },
+    { name: categoryLabel, url: `https://calczen.online/categories/${calc.category}/` },
     { name: calc.name, url },
   ]}
 >
@@ -217,7 +217,7 @@ const ldJson = {
   <section class="mt-8 rounded-xl border bg-slate-50 p-6">
     <h2 class="text-xl font-semibold">결과 해석 시 주의할 점</h2>
     <p class="mt-3 text-sm leading-6 text-slate-700">{content.limits}</p>
-    <p class="mt-3 text-sm leading-6 text-slate-700">결과는 참고용 추정치이며 법적·세무적 효력이 없습니다. 자세한 기준은 <a class="underline" href="/methodology">계산 기준과 한계</a>, <a class="underline" href="/disclaimer">면책 고지</a>를 확인하세요.</p>
+    <p class="mt-3 text-sm leading-6 text-slate-700">결과는 참고용 추정치이며 법적·세무적 효력이 없습니다. 자세한 기준은 <a class="underline" href="/methodology/">계산 기준과 한계</a>, <a class="underline" href="/disclaimer/">면책 고지</a>를 확인하세요.</p>
     {deep && (
       <div class="mt-4 rounded-lg border border-slate-200 bg-white p-4">
         <p class="text-sm font-semibold text-slate-800">이 페이지의 기준값 출처</p>
@@ -229,7 +229,7 @@ const ldJson = {
             </li>
           ))}
         </ul>
-        <p class="mt-2 text-xs text-slate-500">기준일 2026-12-04 · 2026년 요율·한도·세율 전체 표는 <a class="underline" href="/standards">기준값과 출처</a>에서 볼 수 있습니다.</p>
+        <p class="mt-2 text-xs text-slate-500">기준일 2026-12-04 · 2026년 요율·한도·세율 전체 표는 <a class="underline" href="/standards/">기준값과 출처</a>에서 볼 수 있습니다.</p>
       </div>
     )}
     {content.checkWith.length > 0 && (
@@ -246,7 +246,7 @@ const ldJson = {
       <ul class="grid gap-2 sm:grid-cols-2">
         {related.map((r) => (
           <li>
-            <a href={`/calc/${r.slug}`} class="block rounded-lg border bg-white p-3 hover:border-emerald-400">
+            <a href={`/calc/${r.slug}/`} class="block rounded-lg border bg-white p-3 hover:border-emerald-400">
               <span class="font-medium">{r.name}</span>
               <span class="ml-2 text-sm text-slate-500">{r.description}</span>
             </a>
