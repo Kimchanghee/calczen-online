@@ -1,5 +1,6 @@
 ---
 import Layout from '../../layouts/Layout.astro';
+import AdSlot from '../../components/AdSlot.astro';
 import { CALCULATORS, CATEGORY_LABEL, getCalcsByCategory } from '../../lib/calculators.ts';
 import { contentFor, exampleFor, CONTENT_UPDATED } from '../../lib/calc-content.ts';
 import { deepFor } from '../../lib/calc-deep.ts';
@@ -73,9 +74,24 @@ const ldJson = {
   <h1 class="text-3xl font-bold tracking-tight">{calc.name}</h1>
   <p id="direct-answer" class="mt-3 rounded-lg border-l-4 border-emerald-500 bg-emerald-50 p-4 text-slate-800"><strong>결론부터:</strong> {content.what}</p>
 
+  <AdSlot placement="top" className="ad-top" />
+
   <div id="calc-mount" data-slug={calc.slug} class="mt-6 rounded-xl border bg-white p-6">
     <p class="text-center text-slate-500 py-12">계산 도구를 불러오는 중입니다. 입력·계산에는 JavaScript가 필요합니다.</p><noscript><p>JavaScript가 꺼져 있습니다. 설명과 계산 기준은 읽을 수 있지만 계산하려면 JavaScript를 켜세요.</p></noscript>
   </div>
+
+  {!example && (
+    <div class="mt-3 flex flex-wrap items-center gap-2">
+      <button
+        type="button"
+        class="share-result inline-flex items-center gap-2 rounded-lg border border-emerald-600 px-4 py-2 text-sm font-semibold text-emerald-700 hover:bg-emerald-50"
+        data-share-title={title}
+        data-share-text={`${calc.name} · ${description}`}
+        data-share-url={url}
+      >이 계산기 공유</button>
+      <span class="share-status text-xs text-slate-500" aria-live="polite"></span>
+    </div>
+  )}
 
   {deep && (
     <section class="mt-8" aria-labelledby="definition-title">
@@ -104,8 +120,20 @@ const ldJson = {
           {example.rows.map(([k, v]) => <tr class="border-t"><th scope="row" class="py-2 pr-4 text-left font-normal text-slate-600">{k}</th><td class="py-2 text-right font-mono">{v}</td></tr>)}
         </tbody>
       </table>
+      <div class="mt-4 flex flex-wrap items-center gap-2">
+        <button
+          type="button"
+          class="share-result inline-flex items-center gap-2 rounded-lg border border-emerald-600 px-4 py-2 text-sm font-semibold text-emerald-700 hover:bg-emerald-50"
+          data-share-title={title}
+          data-share-text={`${calc.name} 기본 예시 결과: ${example.headline}`}
+          data-share-url={url}
+        >결과 공유</button>
+        <span class="share-status text-xs text-slate-500" aria-live="polite"></span>
+      </div>
     </section>
   )}
+
+  <AdSlot placement="result" className="ad-result" />
 
   <section class="mt-8 rounded-xl border bg-white p-6">
     <h2 class="text-xl font-semibold">계산 방법</h2>
@@ -114,6 +142,8 @@ const ldJson = {
       {content.formula.map((line) => <li>{line}</li>)}
     </ol>
   </section>
+
+  <AdSlot placement="mid" className="ad-mid" />
 
   {deep && (
     <>
@@ -226,6 +256,40 @@ const ldJson = {
     </section>
   )}
 </main>
+
+<script is:inline>
+  // 결과 공유 — 모바일은 네이티브 공유시트, 지원하지 않으면 링크 복사.
+  document.querySelectorAll('.share-result').forEach(function (button) {
+    button.addEventListener('click', function () {
+      var title = button.getAttribute('data-share-title') || document.title;
+      var text = button.getAttribute('data-share-text') || '';
+      var url = button.getAttribute('data-share-url') || window.location.href;
+      var status = button.parentElement && button.parentElement.querySelector('.share-status');
+      var done = function (message) { if (status) status.textContent = message; };
+      if (navigator.share) {
+        navigator.share({ title: title, text: text, url: url })
+          .then(function () { done('공유했습니다.'); })
+          .catch(function (error) {
+            if (error && error.name === 'AbortError') return;
+            done('공유를 열 수 없어 링크를 복사합니다.');
+            copy(url, done);
+          });
+        return;
+      }
+      copy(url, done);
+    });
+  });
+
+  function copy(url, done) {
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(url)
+        .then(function () { done('링크를 복사했습니다. 붙여넣기 해 보세요.'); })
+        .catch(function () { done('링크: ' + url); });
+      return;
+    }
+    done('링크: ' + url);
+  }
+</script>
 
 <script>
   /**

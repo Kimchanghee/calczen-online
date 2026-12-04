@@ -2,31 +2,55 @@
 /**
  * 광고 자리 컴포넌트.
  *
- * 2026-12-04 결정: AdSense 승인 전에는 화면에 아무 것도 그리지 않는다.
- * - 이전 구현은 300×250 흰 박스와 "ADVERTISEMENT" 라벨을 항상 노출했는데,
- *   광고가 채워지지 않아 미완성 사이트로 보이는 요인이 됐다(심사·체류 모두 손해).
- * - 슬롯 ID가 있으면(승인 후) 같은 자리에 <ins class="adsbygoogle">를 그리고
- *   높이를 미리 예약해 CLS를 0으로 유지한다.
+ * 2026-12-04 결정(딥다이브 P0-1):
+ * - 자리를 4곳으로 나눈다: top(제목·요약 직후) / result(기본 예시 표 직후) / mid(계산 방법 뒤) / footer(문서 하단).
+ *   기존에는 Layout 하단 1곳뿐이라 승인 후에도 RPM이 바닥이었다.
+ * - 연달아 붙이지 않고, 각 자리는 콘텐츠 섹션 사이에만 둔다(애드센스 정책: 광고가 콘텐츠보다 많거나
+ *   광고만 연속 배치되면 위반).
+ * - 승인 전에는 DOM에도 아무 것도 그리지 않는다. 슬롯 ID가 없으면 hidden placeholder만 남는다.
+ * - 슬롯 ID가 있으면 높이를 미리 예약(min-height)해 CLS를 0으로 유지한다.
  *
- * 승인 후 할 일:
- *   1) 애드센스 콘솔 → 광고 → 광고 단위에서 반응형 단위를 만들고 data-ad-slot 값을 받는다.
- *   2) 빌드 환경변수 PUBLIC_ADSENSE_SLOT_RESULT(또는 PUBLIC_ADSENSE_SLOT_FOOTER)에 그 값을 넣는다.
- *   3) 이 파일은 수정할 필요가 없다. 값이 없으면 자리만 남고 화면에는 아무 것도 보이지 않는다.
+ * 승인 후 할 일 (코드 수정 없이 환경변수만):
+ *   1) 애드센스 콘솔 → 광고 → 광고 단위에서 디스플레이/인피드 단위를 만든다.
+ *   2) 빌드 환경변수에 슬롯 ID를 넣고 다시 배포한다.
+ *      PUBLIC_ADSENSE_SLOT_TOP / _RESULT / _MID / _FOOTER
+ *   3) result·mid 자리는 반응형(fluid) 인피드 카드형으로 요청한다 — 카드형이 클릭률이 높다.
  */
 interface Props {
-  placement: 'result' | 'footer';
+  placement: 'top' | 'result' | 'mid' | 'footer';
   className?: string;
 }
 
 const { placement, className = '' } = Astro.props;
 
 const ADSENSE_CLIENT = import.meta.env.PUBLIC_ADSENSE_CLIENT || 'ca-pub-4490818204529253';
-const slotId =
-  placement === 'result'
-    ? import.meta.env.PUBLIC_ADSENSE_SLOT_RESULT
-    : import.meta.env.PUBLIC_ADSENSE_SLOT_FOOTER;
+
+const SLOT_ENV: Record<Props['placement'], string | undefined> = {
+  top: import.meta.env.PUBLIC_ADSENSE_SLOT_TOP,
+  result: import.meta.env.PUBLIC_ADSENSE_SLOT_RESULT,
+  mid: import.meta.env.PUBLIC_ADSENSE_SLOT_MID,
+  footer: import.meta.env.PUBLIC_ADSENSE_SLOT_FOOTER,
+};
+const slotId = SLOT_ENV[placement];
+
+// result·mid는 본문 흐름에 자연스럽게 섞이는 카드형(fluid), top·footer는 반응형 디스플레이.
+const FORMAT: Record<Props['placement'], string> = {
+  top: 'auto',
+  result: 'fluid',
+  mid: 'fluid',
+  footer: 'auto',
+};
+
+// 자리별 예약 높이 — 로딩 전후 레이아웃 이동(CLS)을 막는다.
+const MIN_HEIGHT: Record<Props['placement'], number> = {
+  top: 250,
+  result: 280,
+  mid: 280,
+  footer: 250,
+};
 
 const hasUnit = Boolean(slotId);
+const minHeight = MIN_HEIGHT[placement];
 ---
 
 {hasUnit ? (
@@ -34,10 +58,10 @@ const hasUnit = Boolean(slotId);
     <aside class="ad-slot" data-ad-placement={placement} aria-label="광고">
       <ins
         class="adsbygoogle"
-        style="display:block;min-height:250px"
+        style={`display:block;min-height:${minHeight}px`}
         data-ad-client={ADSENSE_CLIENT}
         data-ad-slot={slotId}
-        data-ad-format="auto"
+        data-ad-format={FORMAT[placement]}
         data-full-width-responsive="true"
       ></ins>
       <script is:inline>
