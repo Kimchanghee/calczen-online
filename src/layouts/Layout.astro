@@ -129,6 +129,8 @@ const baseLdJson = {
     });
   }, { capture: true });
 </script>
+  {/* Meta 픽셀(광고 측정): 페이지뷰 1회 + 제휴 링크 클릭. public/meta-pixel.js — 픽셀 ID가 비면 스스로 아무것도 하지 않는다. */}
+  <script is:inline src="/meta-pixel.js"></script>
 </head>
   <body class:list={["bg-slate-50 text-slate-900 antialiased", { "route-mode": routeMap }]}>
     <header class="site-header border-b bg-white">
