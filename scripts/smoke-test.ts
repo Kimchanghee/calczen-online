@@ -73,7 +73,7 @@ const methodologySource = readFileSync(new URL('../src/pages/methodology.astro',
 assert.match(layoutSource, /indexable = false/);
 assert.match(layoutSource, /'noindex, nofollow, noarchive'/);
 assert.match(homeSource, /CALCULATORS\.filter/);
-assert.match(homeSource, /class="station-link" href=\{'\/calc\/' \+ calc.slug\}/);
+assert.match(homeSource, /class="station-link" href=\{'\/calc\/' \+ calc\.slug \+ '\/'\}/);
 assert.match(homeSource, /routeMap indexable/);
 assert.match(aboutSource, /canonicalPath="\/about" indexable/);
 assert.match(methodologySource, /canonicalPath="\/methodology" indexable/);
@@ -85,7 +85,7 @@ if (process.argv.includes('--dist')) {
   assert.equal((home.match(/class="station-link"/g) ?? []).length, 27);
   assert.match(home, indexDirective);
   for (const c of CALCULATORS) {
-    assert.ok(home.includes(`href="/calc/${c.slug}"`), `Missing station: ${c.slug}`);
+    assert.ok(home.includes(`href="/calc/${c.slug}/"`), `Missing station: ${c.slug}`);
     const html = readFileSync(new URL(`../dist/calc/${c.slug}/index.html`, import.meta.url), 'utf8');
     assert.ok(html.includes(`data-slug="${c.slug}"`));
     assert.match(html, indexDirective);
@@ -96,8 +96,8 @@ if (process.argv.includes('--dist')) {
     assert.match(html, /계산 방법/);
   }
   const xml = readFileSync(new URL('../dist/sitemap.xml', import.meta.url), 'utf8');
-  assert.equal((xml.match(/<loc>/g) ?? []).length, 3 + 4 + 4 + 27);
-  for (const path of ['/', '/about', '/methodology', '/privacy', '/terms', '/disclaimer', '/contact']) {
+  assert.equal((xml.match(/<loc>/g) ?? []).length, 3 + 5 + 4 + 27);
+  for (const path of ['/', '/about/', '/methodology/', '/standards/', '/privacy/', '/terms/', '/disclaimer/', '/contact/']) {
     assert.ok(xml.includes(`<loc>https://calczen.online${path}</loc>`), `Missing sitemap URL: ${path}`);
   }
   assert.doesNotMatch(xml, /blog|discover/);
